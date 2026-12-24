@@ -8,7 +8,7 @@ import path from 'node:path'
 
 const root = process.cwd()
 const LIST = 'scripts/release-files.txt'
-if (!fs.existsSync(LIST)) { console.log('prune: no ' + LIST + ', skipping'); process.exit(0) }
+if (!fs.existsSync(LIST)) { console.log('prune: no ' + LIST + ', skipping'); if (!fs.existsSync('public')) fs.mkdirSync('public'); process.exit(0) }
 const keep = new Set(fs.readFileSync(LIST, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean))
 const SKIP = new Set(['node_modules', '.git', '.next'])
 let removed = 0
@@ -32,3 +32,6 @@ function walk(dir) {
 }
 walk(root)
 console.log(`prune: ${removed} old file(s) removed`)
+
+// The Dockerfile copies the public folder, so it must exist even when the site has no static files.
+if (!fs.existsSync('public')) { fs.mkdirSync('public'); console.log('prune: created empty public folder') }
