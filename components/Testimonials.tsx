@@ -1,13 +1,13 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Quote, Star, ChevronLeft, ChevronRight } from 'lucide-react'
-import { initialTestimonials } from '@/lib/fitness-data'
+import { Quote, ChevronLeft, ChevronRight } from 'lucide-react'
+type T = { quote: string; name: string; detail: string }
 
-export default function Testimonials() {
+export default function Testimonials({ tag, title, items }: { tag: string; title: string; items: T[] }) {
   const [index, setIndex] = useState(0)
   const [perView, setPerView] = useState(3)
-  const testimonials = initialTestimonials.slice(0, 9)
+  const testimonials = items.filter((t) => t.quote)
 
   useEffect(() => {
     const update = () => setPerView(window.innerWidth < 768 ? 1 : 3)
@@ -20,23 +20,23 @@ export default function Testimonials() {
   const next = useCallback(() => setIndex((i) => Math.min(i + 1, maxIndex)), [maxIndex])
   const prev = useCallback(() => setIndex((i) => Math.max(i - 1, 0)), [])
   const visible = testimonials.slice(index, index + perView)
+  if (!testimonials.length) return null
 
   return (
     <section style={{ padding: '7rem 5%', background: 'white' }}>
       <div style={{ maxWidth: '1320px', margin: '0 auto' }}>
         <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
-          <span className="section-tag">Testimonials</span>
-          <h2 className="display-heading" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', color: 'var(--text)' }}>What Our Members Say</h2>
+          <span className="section-tag">{tag}</span>
+          <h2 className="display-heading" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', color: 'var(--text)' }}>{title}</h2>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${perView}, 1fr)`, gap: '2rem', marginBottom: '2rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(perView, testimonials.length)}, minmax(0, 1fr))`, gap: '2rem', marginBottom: '2rem' }}>
           <AnimatePresence mode="wait">
             {visible.map((t, i) => (
               <motion.div key={index + '-' + i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, delay: i * 0.06 }} className="hover-lift" style={{ background: 'var(--surface)', padding: '2.5rem', borderRadius: 4, border: '1px solid var(--border)' }}>
                 <Quote size={22} color="var(--primary)" style={{ marginBottom: '1rem' }} />
-                <div style={{ display: 'flex', gap: '0.2rem', marginBottom: '1.25rem' }}>{Array(t.rating).fill(0).map((_, j) => <Star key={j} size={14} color="var(--accent)" fill="var(--accent)" />)}</div>
                 <p style={{ color: '#334155', lineHeight: 1.8, marginBottom: '1.5rem', fontSize: '0.95rem', fontStyle: 'italic' }}>&ldquo;{t.quote}&rdquo;</p>
                 <p style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '0.95rem', color: 'var(--text)' }}>{t.name}</p>
-                <p style={{ color: '#94a3b8', fontSize: '0.8rem' }}>{t.location} &middot; {t.stat}</p>
+                {t.detail && <p style={{ color: '#94a3b8', fontSize: '0.8rem' }}>{t.detail}</p>}
               </motion.div>
             ))}
           </AnimatePresence>

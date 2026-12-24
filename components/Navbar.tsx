@@ -4,16 +4,13 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X, Dumbbell, ChevronDown } from 'lucide-react'
-import { BRAND } from '@/lib/brand'
-import { PROGRAMS } from '@/lib/programs'
-import AnnouncementBar from './AnnouncementBar'
+import AnnouncementBar, { type SiteInfo } from './AnnouncementBar'
 
-const LINKS = [
-  ['/', 'Home'], ['/about', 'About'], ['/trainers', 'Trainers'],
-  ['/classes', 'Classes'], ['/pricing', 'Pricing'], ['/blog', 'Blog'], ['/contact', 'Contact'],
-]
-
-export default function Navbar() {
+export default function Navbar({ site, programs: PROGRAMS, hasTrainers }: { site: SiteInfo & { shortName: string; ctaLabel: string }; programs: { slug: string; name: string }[]; hasTrainers: boolean }) {
+  const LINKS = [
+    ['/', 'Home'], ['/about', 'About'], ...(hasTrainers ? [['/trainers', 'Trainers']] : []),
+    ['/classes', 'Classes'], ['/pricing', 'Pricing'], ['/blog', 'Blog'], ['/contact', 'Contact'],
+  ]
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const [programsOpen, setProgramsOpen] = useState(false)
@@ -32,14 +29,14 @@ export default function Navbar() {
   return (
     <>
       <div className={`site-header ${scrolled ? 'scrolled' : ''}`}>
-        <AnnouncementBar />
+        <AnnouncementBar site={site} />
         <nav className="navbar">
           <div style={{ maxWidth: '1320px', margin: '0 auto', padding: '0 5%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '80px' }}>
             <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <div style={{ width: 42, height: 42, background: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Dumbbell size={22} color="white" strokeWidth={2.5} />
               </div>
-              <p className="display-heading" style={{ fontSize: '1.5rem', color: 'white' }}>{BRAND.shortName}</p>
+              <p className="display-heading" style={{ fontSize: '1.5rem', color: 'white' }}>{site.shortName}</p>
             </Link>
 
             <div className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '0.1rem' }}>
@@ -71,10 +68,10 @@ export default function Navbar() {
                 <Link key={href} href={href} className="nav-link">{label}</Link>
               ))}
 
-              <Link href="/quote" className="cta-btn" style={{ marginLeft: '1rem' }}>Join Now</Link>
+              <Link href="/quote" className="cta-btn" style={{ marginLeft: '1rem' }}>{site.ctaLabel}</Link>
             </div>
 
-            <button className="mobile-toggle" onClick={() => setOpen(!open)} style={{ display: 'none', background: 'none', border: 'none', cursor: 'pointer', color: 'white' }}>
+            <button className="mobile-toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)} style={{ display: 'none', background: 'none', border: 'none', cursor: 'pointer', color: 'white' }}>
               {open ? <X size={26} /> : <Menu size={26} />}
             </button>
           </div>
@@ -108,7 +105,7 @@ export default function Navbar() {
               {LINKS.slice(2).map(([h, l]) => (
                 <Link key={h} href={h} style={{ display: 'block', padding: '0.8rem 0', color: 'white', fontFamily: 'var(--font-heading)', fontWeight: 700, borderBottom: '1px solid rgba(255,255,255,0.08)', textTransform: 'uppercase' }}>{l}</Link>
               ))}
-              <Link href="/quote" style={{ display: 'block', padding: '0.8rem 0', color: 'var(--primary)', fontFamily: 'var(--font-heading)', fontWeight: 700, textTransform: 'uppercase' }}>Join Now</Link>
+              <Link href="/quote" style={{ display: 'block', padding: '0.8rem 0', color: 'var(--primary)', fontFamily: 'var(--font-heading)', fontWeight: 700, textTransform: 'uppercase' }}>{site.ctaLabel}</Link>
             </div>
           </motion.div>
         )}

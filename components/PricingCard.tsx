@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { CheckCircle2 } from 'lucide-react'
-import type { Plan } from '@/lib/pricing'
+type Plan = { name: string; price: string; period: string; highlighted: string; features: string[] }
 
-export default function PricingCard({ plan }: { plan: Plan }) {
+export default function PricingCard({ plan: p }: { plan: Plan }) {
+  const plan = { ...p, highlighted: !!p.highlighted.trim() }
   return (
     <div
       className="hover-lift"
@@ -19,8 +20,8 @@ export default function PricingCard({ plan }: { plan: Plan }) {
       )}
       <h3 style={{ fontFamily: 'var(--font-heading)', fontWeight: 700, fontSize: '1.1rem', color: plan.highlighted ? 'white' : 'var(--text)', textTransform: 'uppercase', marginBottom: '1rem' }}>{plan.name}</h3>
       <div style={{ marginBottom: '2rem' }}>
-        <span className="display-heading" style={{ fontSize: '2.2rem', color: plan.highlighted ? 'white' : 'var(--text)' }}>{plan.price}</span>
-        <span style={{ color: plan.highlighted ? 'rgba(255,255,255,0.5)' : 'var(--muted)', fontSize: '0.85rem' }}> / {plan.period}</span>
+        <span className="display-heading" style={{ fontSize: '2.2rem', color: plan.highlighted ? 'white' : 'var(--text)' }}>{plan.price || 'Ask us'}</span>
+        {plan.price && plan.period && <span style={{ color: plan.highlighted ? 'rgba(255,255,255,0.5)' : 'var(--muted)', fontSize: '0.85rem' }}> / {plan.period}</span>}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', marginBottom: '2rem' }}>
         {plan.features.map((f, i) => (
@@ -30,7 +31,7 @@ export default function PricingCard({ plan }: { plan: Plan }) {
           </div>
         ))}
       </div>
-      <Link href="/quote" className={plan.highlighted ? 'cta-btn-accent' : 'cta-btn'} style={{ width: '100%', textAlign: 'center', display: 'block' }}>
+      <Link href={`/quote?plan=${encodeURIComponent(plan.name)}`} className={plan.highlighted ? 'cta-btn-accent' : 'cta-btn'} style={{ width: '100%', textAlign: 'center', display: 'block' }}>
         Choose Plan
       </Link>
     </div>

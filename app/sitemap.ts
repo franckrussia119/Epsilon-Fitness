@@ -1,20 +1,17 @@
 import type { MetadataRoute } from 'next'
-import { PROGRAMS } from '@/lib/programs'
-import { BLOG_POSTS } from '@/lib/blog'
-import { initialTrainers } from '@/lib/fitness-data'
+import { getContent } from '@/cms/store'
+import { programs, trainers, posts } from '@/lib/site-data'
 
-// Update this to your real production domain once deployed.
-const BASE_URL = 'https://epsilonfitness.com'
+export const dynamic = 'force-dynamic'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPages = ['', '/about', '/programs', '/trainers', '/classes', '/pricing', '/bmi-calculator', '/gallery', '/blog', '/contact', '/quote', '/privacy', '/terms'].map((path) => ({
-    url: `${BASE_URL}${path}`,
-    lastModified: new Date(),
-  }))
-
-  const programPages = PROGRAMS.map((p) => ({ url: `${BASE_URL}/programs/${p.slug}`, lastModified: new Date() }))
-  const trainerPages = initialTrainers.map((t) => ({ url: `${BASE_URL}/trainers/${t.id}`, lastModified: new Date() }))
-  const blogPages = BLOG_POSTS.map((p) => ({ url: `${BASE_URL}/blog/${p.slug}`, lastModified: new Date() }))
-
-  return [...staticPages, ...programPages, ...trainerPages, ...blogPages]
+  const base = getContent().site.url.replace(/\/$/, '')
+  const t = trainers()
+  const pages = ['', '/about', '/programs', ...(t.length ? ['/trainers'] : []), '/classes', '/pricing', '/bmi-calculator', '/gallery', '/blog', '/contact', '/quote', '/privacy', '/terms']
+  return [
+    ...pages.map((p) => ({ url: `${base}${p}`, lastModified: new Date() })),
+    ...programs().map((p) => ({ url: `${base}/programs/${p.slug}`, lastModified: new Date() })),
+    ...t.map((x) => ({ url: `${base}/trainers/${x.slug}`, lastModified: new Date() })),
+    ...posts().map((p) => ({ url: `${base}/blog/${p.slug}`, lastModified: new Date() })),
+  ]
 }

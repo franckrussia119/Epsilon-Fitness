@@ -1,9 +1,8 @@
 import type { MetadataRoute } from 'next'
+import { getContent } from '@/cms/store'
+
+export const dynamic = 'force-dynamic'
 
 export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: { userAgent: '*', allow: '/' },
-    // Update this to your real production domain once deployed.
-    sitemap: 'https://epsilonfitness.com/sitemap.xml',
-  }
+  return { rules: { userAgent: '*', allow: '/', disallow: ['/admin', '/api/'] }, sitemap: `${getContent().site.url.replace(/\/$/, '')}/sitemap.xml` }
 }
